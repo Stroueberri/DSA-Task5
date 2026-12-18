@@ -1,0 +1,162 @@
+## 1. Breadth-First Search (BFS)
+
+Explores the graph level by level using a **queue** (FIFO).
+
+```text
+ALGORITHM BFS(graph, start)
+    INPUT:  graph  - adjacency list
+            start  - the node to begin from
+    OUTPUT: order  - list of nodes in the order they were visited
+
+    1.  CREATE an empty queue Q
+    2.  CREATE an empty set visited
+    3.  CREATE an empty list order
+
+    4.  ADD start to visited
+    5.  ENQUEUE start into Q
+
+    6.  WHILE Q is not empty DO
+    7.      node <- DEQUEUE from the FRONT of Q
+    8.      APPEND node to order
+
+    9.      FOR EACH neighbour IN graph[node] DO
+    10.         IF neighbour is NOT in visited THEN
+    11.             ADD neighbour to visited
+    12.             ENQUEUE neighbour into Q
+    13.         END IF
+    14.     END FOR
+    15. END WHILE
+
+    16. RETURN order
+END ALGORITHM
+```
+
+**Complexity:** Time O(V + E), Space O(V)
+**Use it for:** shortest path in an unweighted graph, level-order traversal, finding the nearest node.
+
+---
+
+## 2. Depth-First Search (DFS), iterative
+
+Goes as deep as possible, then backtracks, using a **stack** (LIFO).
+
+```text
+ALGORITHM DFS_ITERATIVE(graph, start)
+    INPUT:  graph  - adjacency list
+            start  - the node to begin from
+    OUTPUT: order  - list of nodes in the order they were visited
+
+    1.  CREATE an empty stack S
+    2.  CREATE an empty set visited
+    3.  CREATE an empty list order
+
+    4.  PUSH start onto S
+
+    5.  WHILE S is not empty DO
+    6.      node <- POP from the TOP of S
+
+    7.      IF node is in visited THEN
+    8.          CONTINUE to the next iteration
+    9.      END IF
+
+    10.     ADD node to visited
+    11.     APPEND node to order
+
+    12.     FOR EACH neighbour IN graph[node] (in reverse order) DO
+    13.         IF neighbour is NOT in visited THEN
+    14.             PUSH neighbour onto S
+    15.         END IF
+    16.     END FOR
+    17. END WHILE
+
+    18. RETURN order
+END ALGORITHM
+```
+
+---
+
+## 3. Depth-First Search (DFS), recursive
+
+The call stack plays the role of the stack.
+
+```text
+ALGORITHM DFS_RECURSIVE(graph, node, visited, order)
+    INPUT:  graph   - adjacency list
+            node    - the current node
+            visited - set of visited nodes (starts empty)
+            order   - list of visited nodes (starts empty)
+
+    1.  ADD node to visited
+    2.  APPEND node to order
+
+    3.  FOR EACH neighbour IN graph[node] DO
+    4.      IF neighbour is NOT in visited THEN
+    5.          CALL DFS_RECURSIVE(graph, neighbour, visited, order)
+    6.      END IF
+    7.  END FOR
+
+    8.  RETURN order
+END ALGORITHM
+```
+
+---
+
+## 4. BFS shortest path (bonus)
+
+```text
+ALGORITHM BFS_SHORTEST_PATH(graph, start, goal)
+    1.  CREATE an empty queue Q
+    2.  CREATE a map parent, with parent[start] <- NONE
+    3.  ENQUEUE start into Q
+
+    4.  WHILE Q is not empty DO
+    5.      node <- DEQUEUE from the FRONT of Q
+
+    6.      IF node = goal THEN
+    7.          CREATE an empty list path
+    8.          WHILE node is not NONE DO
+    9.              APPEND node to path
+    10.             node <- parent[node]
+    11.         END WHILE
+    12.         RETURN REVERSE(path)
+    13.     END IF
+
+    14.     FOR EACH neighbour IN graph[node] DO
+    15.         IF neighbour is NOT in parent THEN
+    16.             parent[neighbour] <- node
+    17.             ENQUEUE neighbour into Q
+    18.         END IF
+    19.     END FOR
+    20. END WHILE
+
+    21. RETURN NONE   (no path exists)
+END ALGORITHM
+```
+
+---
+
+## Comparison
+
+| | BFS | DFS |
+|---|---|---|
+| Data structure | Queue | Stack / recursion |
+| Visit order | Level by level | Deep first, then backtrack |
+| Shortest path (unweighted) | Yes | No |
+| Time | O(V + E) | O(V + E) |
+| Space | O(V) | O(V) |
+
+## Practice graph
+
+```text
+        A
+       / \
+      B   C
+     / \   \
+    D   E   F      (E also connects to F)
+```
+
+Expected results starting from `A`:
+
+- BFS: `A B C D E F`
+- DFS: `A B D E F C`
+- Shortest path A to F: `A C F`

@@ -1,0 +1,90 @@
+"""BFS and DFS on a graph stored as an adjacency list."""
+
+from collections import deque
+
+
+def bfs(graph, start):
+    """Breadth-First Search: visit nodes level by level using a queue."""
+    visited = {start}
+    queue = deque([start])
+    order = []
+
+    while queue:
+        node = queue.popleft()          # take from the FRONT
+        order.append(node)
+        for neighbour in graph[node]:
+            if neighbour not in visited:
+                visited.add(neighbour)  # mark when ENQUEUED, avoids duplicates
+                queue.append(neighbour)
+    return order
+
+
+def dfs_iterative(graph, start):
+    """Depth-First Search using an explicit stack."""
+    visited = set()
+    stack = [start]
+    order = []
+
+    while stack:
+        node = stack.pop()              # take from the TOP
+        if node in visited:
+            continue
+        visited.add(node)
+        order.append(node)
+        # reversed() so neighbours are explored in the listed order
+        for neighbour in reversed(graph[node]):
+            if neighbour not in visited:
+                stack.append(neighbour)
+    return order
+
+
+def dfs_recursive(graph, node, visited=None, order=None):
+    """Depth-First Search using recursion (the call stack is the stack)."""
+    if visited is None:
+        visited, order = set(), []
+    visited.add(node)
+    order.append(node)
+    for neighbour in graph[node]:
+        if neighbour not in visited:
+            dfs_recursive(graph, neighbour, visited, order)
+    return order
+
+
+def bfs_shortest_path(graph, start, goal):
+    """Bonus: BFS finds the shortest path in an unweighted graph."""
+    parent = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return path[::-1]
+        for neighbour in graph[node]:
+            if neighbour not in parent:
+                parent[neighbour] = node
+                queue.append(neighbour)
+    return None
+
+
+if __name__ == "__main__":
+    #        A
+    #       / \
+    #      B   C
+    #     / \   \
+    #    D   E   F
+    graph = {
+        "A": ["B", "C"],
+        "B": ["A", "D", "E"],
+        "C": ["A", "F"],
+        "D": ["B"],
+        "E": ["B", "F"],
+        "F": ["C", "E"],
+    }
+
+    print("BFS from A:           ", bfs(graph, "A"))
+    print("DFS (iterative) from A:", dfs_iterative(graph, "A"))
+    print("DFS (recursive) from A:", dfs_recursive(graph, "A"))
+    print("Shortest path A -> F: ", bfs_shortest_path(graph, "A", "F"))
